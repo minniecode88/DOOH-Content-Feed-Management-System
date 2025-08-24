@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOOH Content Feed Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-content {
+            flex: 1;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background-color: #dbeafe;
+            color: var(--primary);
+        }
+        
+        .badge-success {
+            background-color: #d1fae5;
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background-color: #fef3c7;
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .content-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        
+        .content-body {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .content-desc {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+        
+        .content-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .content-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-outline:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .stat-primary {
+            background-color: #dbeafe;
+            color: var(--primary);
+        }
+        
+        .stat-success {
+            background-color: #d1fae5;
+            color: var(--success);
+        }
+        
+        .stat-warning {
+            background-color: #fef3c7;
+            color: var(--warning);
+        }
+        
+        .stat-danger {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .stat-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-info p {
+            color: var(--secondary);
+            font-size: 0.875rem;
+        }
+        
+        .code-block {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .tag {
+            color: #7dd3fc;
+        }
+        
+        .attribute {
+            color: #f0abfc;
+        }
+        
+        .value {
+            color: #86efac;
+        }
+        
+        .comment {
+            color: #64748b;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--secondary);
+            font-size: 0.875rem;
+            margin-top: 2rem;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #e2e8f0;
+            transition: var(--transition);
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .progress-primary {
+            background: var(--primary);
+        }
+        
+        .progress-warning {
+            background: var(--warning);
+        }
+        
+        .progress-danger {
+            background: var(--danger);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Digital Out-of-Home Content Feed System</h1>
+                <p class="subtitle">RSS & HTML Feed Management with Caching, Scheduling & Expiry Controls</p>
+            </div>
+            <div class="logo">
+                <i class="fas fa-signal"></i>
+            </div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon stat-primary"><i class="fas fa-newspaper"></i></div>
+                <div class="stat-info">
+                    <h3>142</h3>
+                    <p>News Items</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-success"><i class="fas fa-basketball-ball"></i></div>
+                <div class="stat-info">
+                    <h3>89</h3>
+                    <p>Sports Updates</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-warning"><i class="fas fa-calendar-alt"></i></div>
+                <div class="stat-info">
+                    <h3>24</h3>
+                    <p>Scheduled Feeds</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-danger"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <h3>7</h3>
+                    <p>Expiring Soon</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="rss">RSS Feeds</div>
+            <div class="tab" data-tab="html">HTML Feeds</div>
+            <div class="tab" data-tab="content">Content Management</div>
+            <div class="tab" data-tab="analytics">Analytics</div>
+        </div>
+        
+        <div class="tab-content active" id="rss-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-rss"></i> RSS Feed Implementation</h2>
+                    <span class="badge badge-primary">Active</span>
+                </div>
+                <p>Optimized RSS feeds for delivering news and sports content with support for images and videos.</p>
+                
+                <div class="code-block">
+                    <pre><code><span class="tag">&lt;rss</span> <span class="attribute">version</span>=<span class="value">"2.0"</span> <span class="attribute">xmlns:media</span>=<span class="value">"http://search.yahoo.com/mrss/"</span> <span class="attribute">xmlns:dc</span>=<span class="value">"http://purl.org/dc/elements/1.1/"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;channel&gt;</span>
+        <span class="tag">&lt;title&gt;</span>DOOH News & Sports Feed<span class="tag">&lt;/title&gt;</span>
+        <span class="tag">&lt;link&gt;</span>https://dooh.example.com/feed<span class="tag">&lt;/link&gt;</span>
+        <span class="tag">&lt;description&gt;</span>Digital Out-of-Home content feed for news and sports<span class="tag">&lt;/description&gt;</span>
+        <span class="tag">&lt;lastBuildDate&gt;</span>Mon, 06 Nov 2023 10:00:00 GMT<span class="tag">&lt;/lastBuildDate&gt;</span>
+        <span class="tag">&lt;ttl&gt;</span>15<span class="tag">&lt;/ttl&gt;</span> <span class="comment">&lt;!-- Cache for 15 minutes --&gt;</span>
+        
+        <span class="tag">&lt;item&gt;</span>
+            <span class="tag">&lt;title&gt;</span>Breaking: Major Sports Event Results<span class="tag">&lt;/title&gt;</span>
+            <span class="tag">&lt;link&gt;</span>https://dooh.example.com/news/123<span class="tag">&lt;/link&gt;</span>
+            <span class="tag">&lt;description&gt;</span>Latest results from the championship game...<span class="tag">&lt;/description&gt;</span>
+            <span class="tag">&lt;pubDate&gt;</span>Mon, 06 Nov 2023 09:45:00 GMT<span class="tag">&lt;/pubDate&gt;</span>
+            <span class="tag">&lt;dc:creator&gt;</span>Sports Desk<span class="tag">&lt;/dc:creator&gt;</span>
+            <span class="tag">&lt;guid</span> <span class="attribute">isPermaLink</span>=<span class="value">"false"</span><span class="tag">&gt;</span>news-123<span class="tag">&lt;/guid&gt;</span>
+            <span class="tag">&lt;media:content</span> <span class="attribute">url</span>=<span class="value">"https://dooh.example.com/media/sports-highlights.mp4"</span> 
+                         <span class="attribute">type</span>=<span class="value">"video/mp4"</span> 
+                         <span class="attribute">duration</span>=<span class="value">"45"</span><span class="tag">/&gt;</span>
+            <span class="tag">&lt;media:thumbnail</span> <span class="attribute">url</span>=<span class="value">"https://dooh.example.com/media/sports-thumb.jpg"</span><span class="tag">/&gt;</span>
+            <span class="tag">&lt;expiryDate&gt;</span>2023-11-07T09:45:00Z<span class="tag">&lt;/expiryDate&gt;</span>
+            <span class="tag">&lt;schedule&gt;</span>09:00-21:00<span class="tag">&lt;/schedule&gt;</span>
+        <span class="tag">&lt;/item&gt;</span>
+        
+        <span class="tag">&lt;item&gt;</span>
+            <span class="tag">&lt;title&gt;</span>Market News Update<span class="tag">&lt;/title&gt;</span>
+            <span class="tag">&lt;link&gt;</span>https://dooh.example.com/news/124<span class="tag">&lt;/link&gt;</span>
+            <span class="tag">&lt;description&gt;</span>Today's financial market highlights and trends...<span class="tag">&lt;/description&gt;</span>
+            <span class="tag">&lt;pubDate&gt;</span>Mon, 06 Nov 2023 08:30:00 GMT<span class="tag">&lt;/pubDate&gt;</span>
+            <span class="tag">&lt;dc:creator&gt;</span>Business News<span class="tag">&lt;/dc:creator&gt;</span>
+            <span class="tag">&lt;guid</span> <span class="attribute">isPermaLink</span>=<span class="value">"false"</span><span class="tag">&gt;</span>news-124<span class="tag">&lt;/guid&gt;</span>
+            <span class="tag">&lt;media:content</span> <span class="attribute">url</span>=<span class="value">"https://dooh.example.com/media/market-update.jpg"</span> 
+                         <span class="attribute">type</span>=<span class="value">"image/jpeg"</span><span class="tag">/&gt;</span>
+            <span class="tag">&lt;expiryDate&gt;</span>2023-11-06T18:00:00Z<span class="tag">&lt;/expiryDate&gt;</span>
+            <span class="tag">&lt;schedule&gt;</span>06:00-18:00<span class="tag">&lt;/schedule&gt;</span>
+        <span class="tag">&lt;/item&gt;</span>
+    <span class="tag">&lt;/channel&gt;</span>
+<span class="tag">&lt;/rss&gt;</span></code></pre>
+                </div>
+                
+                <div class="content-footer">
+                    <button class="btn btn-outline"><i class="fas fa-link"></i> View Feed URL</button>
+                    <button class="btn btn-primary" id="test-rss"><i class="fas fa-check-circle"></i> Test Feed Validation</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-cog"></i> RSS Feed Configuration</h2>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cache-ttl">Cache TTL (minutes)</label>
+                    <input type="number" id="cache-ttl" value="15" min="5" max="1440">
+                </div>
+                
+                <div class="form-group">
+                    <label for="refresh-interval">Refresh Interval (minutes)</label>
+                    <input type="number" id="refresh-interval" value="5" min="1" max="60">
+                </div>
+                
+                <div class="form-group">
+                    <label for="content-types">Content Types</label>
+                    <select id="content-types" multiple>
+                        <option value="news" selected>News</option>
+                        <option value="sports" selected>Sports</option>
+                        <option value="weather">Weather</option>
+                        <option value="financial">Financial</option>
+                    </select>
+                </div>
+                
+                <div class="content-footer">
+                    <button class="btn btn-outline"><i class="fas fa-times"></i> Cancel</button>
+                    <button class="btn btn-primary"><i class="fas fa-save"></i> Save Configuration</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="html-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fab fa-html5"></i> HTML Feed Implementation</h2>
+                    <span class="badge badge-success">Active</span>
+                </div>
+                <p>HTML-based feed that pulls content from source locations and delivers to digital screens with caching capabilities.</p>
+                
+                <div class="code-block">
+                    <pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attribute">lang</span>=<span class="value">"en"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attribute">charset</span>=<span class="value">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attribute">name</span>=<span class="value">"viewport"</span> <span class="attribute">content</span>=<span class="value">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>DOOH Content Feed<span class="tag">&lt;/title&gt;</span>
+    <span class="tag">&lt;style&gt;</span>
+        <span class="comment">/* Styles optimized for digital screens */</span>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Roboto', sans-serif;
+            background: #000;
+            color: #fff;
+        }
+        .content-container {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            position: relative;
+        }
+        <span class="comment">/* Additional styles for content presentation */</span>
+    <span class="tag">&lt;/style&gt;</span>
+    <span class="tag">&lt;script&gt;</span>
+        <span class="comment">// Content caching and expiry management</span>
+        const CACHE_TTL = 900000; <span class="comment">// 15 minutes</span>
+        const CONTENT_EXPIRY_CHECK = 300000; <span class="comment">// Check every 5 minutes</span>
+        
+        function fetchContentWithCache() {
+            <span class="comment">// Implementation of caching logic</span>
+        }
+        
+        function checkContentExpiry() {
+            <span class="comment">// Implementation of expiry management</span>
+        }
+        
+        function applyContentSchedule() {
+            <span class="comment">// Implementation of scheduling logic</span>
+        }
+    <span class="tag">&lt;/script&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attribute">class</span>=<span class="value">"content-container"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attribute">class</span>=<span class="value">"news-ticker"</span><span class="tag">&gt;</span><span class="tag">&lt;/div&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attribute">class</span>=<span class="value">"main-content"</span><span class="tag">&gt;</span><span class="tag">&lt;/div&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attribute">class</span>=<span class="value">"sports-updates"</span><span class="tag">&gt;</span><span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+    
+    <span class="tag">&lt;script&gt;</span>
+        <span class="comment">// Content loading and rendering logic</span>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeContentFeed();
+            setInterval(refreshContent, 300000); <span class="comment">// Refresh every 5 minutes</span>
+        });
+    <span class="tag">&lt;/script&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+                </div>
+                
+                <div class="content-footer">
+                    <button class="btn btn-outline"><i class="fas fa-eye"></i> Preview HTML Feed</button>
+                    <button class="btn btn-primary" id="deploy-html"><i class="fas fa-cloud-upload-alt"></i> Deploy to Screens</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="content-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-tasks"></i> Content Management Dashboard</h2>
+                    <span class="badge badge-primary">Active Items</span>
+                </div>
+                
+                <div class="grid">
+                    <div class="content-item">
+                        <img src="https://placehold.co/600x400/2563eb/white?text=News+Update" alt="News Update" class="content-img">
+                        <div class="content-body">
+                            <h3 class="content-title">Global Summit Reaches Agreement</h3>
+                            <p class="content-desc">World leaders have reached a historic agreement on climate change policies.</p>
+                            <div class="content-meta">
+                                <span><i class="far fa-clock"></i> Published: 2 hours ago</span>
+                                <span><i class="fas fa-tag"></i> News</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress progress-primary" style="width: 90%"></div>
+                            </div>
+                            <div class="content-footer">
+                                <span class="badge badge-success">Active</span>
+                                <button class="btn btn-outline">Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-item">
+                        <img src="https://placehold.co/600x400/ef4444/white?text=Sports" alt="Sports Update" class="content-img">
+                        <div class="content-body">
+                            <h3 class="content-title">Championship Finals Highlights</h3>
+                            <p class="content-desc">Watch the amazing highlights from last night's championship game.</p>
+                            <div class="content-meta">
+                                <span><i class="far fa-clock"></i> Published: 5 hours ago</span>
+                                <span><i class="fas fa-tag"></i> Sports</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress progress-primary" style="width: 75%"></div>
+                            </div>
+                            <div class="content-footer">
+                                <span class="badge badge-success">Active</span>
+                                <button class="btn btn-outline">Details</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-item">
+                        <img src="https://placehold.co/600x400/10b981/white?text=Expiring+Soon" alt="Expiring Content" class="content-img">
+                        <div class="content-body">
+                            <h3 class="content-title">Weather Alert Update</h3>
+                            <p class="content-desc">Important weather alert for the metropolitan area. Stay safe!</p>
+                            <div class="content-meta">
+                                <span><i class="far fa-clock"></i> Expires: in 3 hours</span>
+                                <span><i class="fas fa-tag"></i> News</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress progress-danger" style="width: 15%"></div>
+                            </div>
+                            <div class="content-footer">
+                                <span class="badge badge-danger">Expiring</span>
+                                <button class="btn btn-outline">Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-footer">
+                    <button class="btn btn-outline"><i class="fas fa-list"></i> View All Content</button>
+                    <button class="btn btn-primary" id="add-content"><i class="fas fa-plus"></i> Add New Content</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="analytics-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-chart-line"></i> Performance Analytics</h2>
+                </div>
+                
+                <div class="grid">
+                    <div class="content-item">
+                        <div class="content-body">
+                            <h3 class="content-title">Content Delivery Performance</h3>
+                            <p class="content-desc">Monitoring of content delivery to screens across the network.</p>
+                            <div class="progress-bar">
+                                <div class="progress progress-primary" style="width: 98%"></div>
+                            </div>
+                            <div class="content-meta">
+                                <span>Success Rate: 98%</span>
+                                <span>Last 24 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-item">
+                        <div class="content-body">
+                            <h3 class="content-title">Cache Efficiency</h3>
+                            <p class="content-desc">How effectively content is being cached on destination screens.</p>
+                            <div class="progress-bar">
+                                <div class="progress progress-warning" style="width: 82%"></div>
+                            </div>
+                            <div class="content-meta">
+                                <span>Efficiency: 82%</span>
+                                <span>Can be improved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-footer">
+                    <button class="btn btn-outline"><i class="fas fa-download"></i> Export Report</button>
+                    <button class="btn btn-primary"><i class="fas fa-sync"></i> Refresh Data</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>DOOH Content Feed Management System | © 2023 Digital Signage Solutions</p>
+            <p>Last tested: November 6, 2023 | Status: All systems operational</p>
+        </footer>
+    </div>
+
+    <div class="modal" id="add-content-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Content</h2>
+                <span class="close">&times;</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="content-title">Title</label>
+                <input type="text" id="content-title" placeholder="Enter content title">
+            </div>
+            
+            <div class="form-group">
+                <label for="content-type">Content Type</label>
+                <select id="content-type">
+                    <option value="news">News</option>
+                    <option value="sports">Sports</option>
+                    <option value="weather">Weather</option>
+                    <option value="financial">Financial</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="content-expiry">Expiry Date/Time</label>
+                <input type="datetime-local" id="content-expiry">
+            </div>
+            
+            <div class="form-group">
+                <label for="content-schedule">Schedule</label>
+                <input type="text" id="content-schedule" placeholder="e.g., 09:00-17:00">
+            </div>
+            
+            <div class="form-group">
+                <label for="content-file">Media File</label>
+                <input type="file" id="content-file">
+            </div>
+            
+            <div class="content-footer">
+                <button class="btn btn-outline">Cancel</button>
+                <button class="btn btn-primary">Save Content</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Hide all tab content
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                // Show the corresponding tab content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // Modal functionality
+        const modal = document.getElementById('add-content-modal');
+        const addContentBtn = document.getElementById('add-content');
+        const closeBtn = document.querySelector('.close');
+        
+        addContentBtn.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+        
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Button functionality
+        document.getElementById('test-rss').addEventListener('click', () => {
+            alert('RSS Feed validation completed. No issues found.');
+        });
+        
+        document.getElementById('deploy-html').addEventListener('click', () => {
+            alert('HTML feed deployment initiated to all screens.');
+        });
+        
+        // Simulate content expiry updates
+        setInterval(() => {
+            const expiringBadge = document.querySelector('.badge-danger');
+            const count = parseInt(expiringBadge.textContent);
+            if (count > 0) {
+                expiringBadge.textContent = `${count - 1}`;
+                
+                // Update stats card
+                const expiringStat = document.querySelector('.stat-danger h3');
+                expiringStat.textContent = `${parseInt(expiringStat.textContent) - 1}`;
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
